@@ -118,19 +118,47 @@ serve(async (req) => {
 
     console.log("Scraping product from URL:", url);
 
-    // Fetch the product page
-    const response = await fetch(url, {
+    // Fetch the product page with browser-like headers (avoids 403/429 blocks)
+    const fetchPage = async () => await fetch(url, {
       headers: {
-        "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36",
+        "User-Agent":
+          "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36",
+        "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,*/*;q=0.8",
+        "Accept-Language": "en-US,en;q=0.9",
+        "Cache-Control": "no-cache",
+        "Upgrade-Insecure-Requests": "1",
       },
+      redirect: "follow",
     });
 
+    let response = await fetchPage();
+    if (response.status === 429 || response.status === 503) {
+      console.log(`Got ${response.status}, retrying once after delay`);
+      await new Promise((r) => setTimeout(r, 1500));
+      response = await fetchPage();
+    }
+
     if (!response.ok) {
-      throw new Error(`Failed to fetch page: ${response.status}`);
+      console.error(`Failed to fetch page: ${response.status}`);
+      return new Response(
+        JSON.stringify({ error: `The website returned an error (${response.status}). Please try again in a moment.` }),
+        { status: 502, headers: { ...corsHeaders, "Content-Type": "application/json" } }
+      );
     }
 
     const html = await response.text();
     console.log("Fetched HTML, length:", html.length);
+
+    const decodeEntities = (s: string) =>
+      s
+        .replace(/&quot;/g, '"')
+        .replace(/&#0?39;/g, "'")
+        .replace(/&apos;/g, "'")
+        .replace(/&amp;/g, "&")
+        .replace(/&lt;/g, "<")
+        .replace(/&gt;/g, ">")
+        .replace(/&nbsp;/g, " ")
+        .replace(/&#8217;/g, "'");
 
     // Extract product information
     const product: any = {};
@@ -143,7 +171,7 @@ serve(async (req) => {
     for (const pattern of namePatterns) {
       const nameMatch = html.match(pattern);
       if (nameMatch) {
-        product.name = nameMatch[1].replace(/<[^>]*>/g, "").trim();
+        product.name = decodeEntities(nameMatch[1].replace(/<[^>]*>/g, "")).trim();
         break;
       }
     }
@@ -157,7 +185,7 @@ serve(async (req) => {
     for (const pattern of pricePatterns) {
       const priceMatch = html.match(pattern);
       if (priceMatch) {
-        product.price = priceMatch[1].replace(/<[^>]*>/g, "").trim();
+        product.price = decodeEntities(priceMatch[1].replace(/<[^>]*>/g, "")).trim();
         break;
       }
     }
@@ -171,7 +199,7 @@ serve(async (req) => {
     for (const pattern of skuPatterns) {
       const skuMatch = html.match(pattern);
       if (skuMatch) {
-        product.sku = skuMatch[1].trim();
+        product.sku = skuMatch[1].replace(/<[^>]*>/g, "").trim();
         break;
       }
     }
@@ -181,18 +209,47 @@ serve(async (req) => {
       /<img[^>]*class="[^"]*wp-post-image[^"]*"[^>]*src="([^"]+)"/is,
       /<img[^>]*class="[^"]*attachment-[^"]*"[^>]*src="([^"]+)"/is,
       /<div[^>]*class="[^"]*woocommerce-product-gallery__image[^"]*"[^>]*>.*?<img[^>]*src="([^"]+)"/is,
+      /<meta[^>]*property="og:image"[^>]*content="([^"]+)"/is,
       /"image":\s*"([^"]+)"/is,
     ];
     for (const pattern of imagePatterns) {
       const imageMatch = html.match(pattern);
       if (imageMatch) {
-        product.image = imageMatch[1].trim();
+        product.image = decodeEntities(imageMatch[1]).trim();
         break;
       }
     }
 
+    // ---- Variable products: build one product per variation (color etc.) ----
+    const products: any[] = [];
+    const varMatch = html.match(/data-product_variations="(\[.*?\])"/is);
+    if (varMatch) {
+      try {
+        const variations = JSON.parse(decodeEntities(varMatch[1]));
+        for (const v of variations) {
+          const attrs = v?.attributes || {};
+          const label = Object.values(attrs)
+            .filter((x) => typeof x === "string" && x.length > 0)
+            .map((x) => String(x).replace(/-/g, " ").replace(/\b\w/g, (c) => c.toUpperCase()))
+            .join(" / ");
+          const img = v?.image?.full_src || v?.image?.src || product.image;
+          const priceNum = v?.display_price;
+          if (!img) continue;
+          products.push({
+            name: label ? `${product.name} - ${label}` : product.name,
+            image: img,
+            sku: (v?.sku || product.sku || "").toString().trim() || undefined,
+            price: priceNum != null ? String(priceNum) : product.price,
+          });
+        }
+        console.log(`Extracted ${products.length} variation(s)`);
+      } catch (e) {
+        console.error("Failed to parse variations:", e);
+      }
+    }
+
     // Validate we got at least name and image
-    if (!product.name || !product.image) {
+    if (products.length === 0 && (!product.name || !product.image)) {
       console.error("Failed to extract required fields");
       return new Response(
         JSON.stringify({ error: "Could not extract product information" }),
@@ -203,9 +260,10 @@ serve(async (req) => {
     console.log("Successfully extracted product:", product.name);
 
     return new Response(
-      JSON.stringify({ product }),
+      JSON.stringify({ product, products: products.length > 0 ? products : [product] }),
       { headers: { ...corsHeaders, "Content-Type": "application/json" } }
     );
+
   } catch (error) {
     console.error("Error scraping product:", error);
     return new Response(

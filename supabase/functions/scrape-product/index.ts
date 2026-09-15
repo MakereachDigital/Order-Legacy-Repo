@@ -242,13 +242,15 @@ serve(async (req) => {
             .map((x) => String(x).replace(/-/g, " ").replace(/\b\w/g, (c) => c.toUpperCase()))
             .join(" / ");
           const img = v?.image?.full_src || v?.image?.src || product.image;
-          const priceNum = v?.display_price;
           if (!img) continue;
           products.push({
             name: label ? `${product.name} - ${label}` : product.name,
             image: img,
             sku: (v?.sku || product.sku || "").toString().trim() || undefined,
-            price: priceNum != null ? String(priceNum) : product.price,
+            price:
+              formatPrice(v?.display_price) ??
+              formatPrice(v?.display_regular_price) ??
+              product.price,
           });
         }
         console.log(`Extracted ${products.length} variation(s)`);

@@ -94,12 +94,19 @@ export const ImportProductsDialog = ({ onImportProducts, onAddProduct }: ImportP
 
         if (error) throw error;
 
-        if (data.product) {
+        const extracted = Array.isArray(data?.products) && data.products.length > 0
+          ? data.products
+          : data?.product
+          ? [data.product]
+          : [];
+
+        extracted.forEach((p: any, j: number) => {
           products.push({
-            id: `imported-${Date.now()}-${i}`,
-            ...data.product,
+            id: `imported-${Date.now()}-${i}-${j}`,
+            ...p,
           });
-        }
+        });
+
       } catch (error) {
         console.error("[INTERNAL] URL import error:", error);
         toast.error(`Unable to import product ${i + 1}. Please try again.`);

@@ -158,7 +158,16 @@ serve(async (req) => {
         .replace(/&lt;/g, "<")
         .replace(/&gt;/g, ">")
         .replace(/&nbsp;/g, " ")
-        .replace(/&#8217;/g, "'");
+        .replace(/&#8217;/g, "'")
+        // numeric entities (e.g. &#2547; = Taka sign)
+        .replace(/&#x([0-9a-f]+);/gi, (_m, h) => String.fromCodePoint(parseInt(h, 16)))
+        .replace(/&#(\d+);/g, (_m, d) => String.fromCodePoint(parseInt(d, 10)));
+
+    const formatPrice = (value: unknown): string | undefined => {
+      const num = Number(value);
+      if (!isFinite(num) || num <= 0) return undefined;
+      return `৳${num.toFixed(2).replace(/\.00$/, "")}`;
+    };
 
     // Extract product information
     const product: any = {};
@@ -185,22 +194,30 @@ serve(async (req) => {
     for (const pattern of pricePatterns) {
       const priceMatch = html.match(pattern);
       if (priceMatch) {
-        product.price = decodeEntities(priceMatch[1].replace(/<[^>]*>/g, "")).trim();
-        break;
+        const raw = decodeEntities(priceMatch[1].replace(/<[^>]*>/g, "")).trim();
+        // ignore placeholder prices like "0.00৳" used by variable products
+        const numeric = Number(raw.replace(/[^0-9.]/g, ""));
+        if (raw && (!isFinite(numeric) || numeric > 0)) {
+          product.price = raw;
+          break;
+        }
       }
     }
 
     // Extract SKU
     const skuPatterns = [
-      /SKU:\s*<span class="sku">(.*?)<\/span>/is,
-      /SKU:\s*([A-Z0-9\-]+)/is,
-      /"sku":\s*"([^"]+)"/is,
+      /<span[^>]*class="[^"]*\bsku\b[^"]*"[^>]*>(.*?)<\/span>/is,
+      /SKU:\s*([A-Z0-9\-_]+)/is,
+      /"sku"\s*:\s*"([^"]+)"/is,
     ];
     for (const pattern of skuPatterns) {
       const skuMatch = html.match(pattern);
       if (skuMatch) {
-        product.sku = skuMatch[1].replace(/<[^>]*>/g, "").trim();
-        break;
+        const sku = decodeEntities(skuMatch[1].replace(/<[^>]*>/g, "")).trim();
+        if (sku && sku.toLowerCase() !== "n/a") {
+          product.sku = sku;
+          break;
+        }
       }
     }
 
@@ -233,13 +250,15 @@ serve(async (req) => {
             .map((x) => String(x).replace(/-/g, " ").replace(/\b\w/g, (c) => c.toUpperCase()))
             .join(" / ");
           const img = v?.image?.full_src || v?.image?.src || product.image;
-          const priceNum = v?.display_price;
           if (!img) continue;
           products.push({
             name: label ? `${product.name} - ${label}` : product.name,
             image: img,
             sku: (v?.sku || product.sku || "").toString().trim() || undefined,
-            price: priceNum != null ? String(priceNum) : product.price,
+            price:
+              formatPrice(v?.display_price) ??
+              formatPrice(v?.display_regular_price) ??
+              product.price,
           });
         }
         console.log(`Extracted ${products.length} variation(s)`);

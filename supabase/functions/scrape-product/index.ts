@@ -194,22 +194,30 @@ serve(async (req) => {
     for (const pattern of pricePatterns) {
       const priceMatch = html.match(pattern);
       if (priceMatch) {
-        product.price = decodeEntities(priceMatch[1].replace(/<[^>]*>/g, "")).trim();
-        break;
+        const raw = decodeEntities(priceMatch[1].replace(/<[^>]*>/g, "")).trim();
+        // ignore placeholder prices like "0.00৳" used by variable products
+        const numeric = Number(raw.replace(/[^0-9.]/g, ""));
+        if (raw && (!isFinite(numeric) || numeric > 0)) {
+          product.price = raw;
+          break;
+        }
       }
     }
 
     // Extract SKU
     const skuPatterns = [
-      /SKU:\s*<span class="sku">(.*?)<\/span>/is,
-      /SKU:\s*([A-Z0-9\-]+)/is,
-      /"sku":\s*"([^"]+)"/is,
+      /<span[^>]*class="[^"]*\bsku\b[^"]*"[^>]*>(.*?)<\/span>/is,
+      /SKU:\s*([A-Z0-9\-_]+)/is,
+      /"sku"\s*:\s*"([^"]+)"/is,
     ];
     for (const pattern of skuPatterns) {
       const skuMatch = html.match(pattern);
       if (skuMatch) {
-        product.sku = skuMatch[1].replace(/<[^>]*>/g, "").trim();
-        break;
+        const sku = decodeEntities(skuMatch[1].replace(/<[^>]*>/g, "")).trim();
+        if (sku && sku.toLowerCase() !== "n/a") {
+          product.sku = sku;
+          break;
+        }
       }
     }
 

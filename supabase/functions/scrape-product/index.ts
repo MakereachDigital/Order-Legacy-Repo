@@ -158,7 +158,16 @@ serve(async (req) => {
         .replace(/&lt;/g, "<")
         .replace(/&gt;/g, ">")
         .replace(/&nbsp;/g, " ")
-        .replace(/&#8217;/g, "'");
+        .replace(/&#8217;/g, "'")
+        // numeric entities (e.g. &#2547; = Taka sign)
+        .replace(/&#x([0-9a-f]+);/gi, (_m, h) => String.fromCodePoint(parseInt(h, 16)))
+        .replace(/&#(\d+);/g, (_m, d) => String.fromCodePoint(parseInt(d, 10)));
+
+    const formatPrice = (value: unknown): string | undefined => {
+      const num = Number(value);
+      if (!isFinite(num) || num <= 0) return undefined;
+      return `৳${num.toFixed(2).replace(/\.00$/, "")}`;
+    };
 
     // Extract product information
     const product: any = {};

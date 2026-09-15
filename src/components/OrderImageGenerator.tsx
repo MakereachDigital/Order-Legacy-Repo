@@ -202,8 +202,15 @@ export const OrderImageGenerator = ({
       const r = rendered[i];
       const response = await fetch(r.imageUrl);
       const blob = await response.blob();
-      files.push(new File([blob], `order-${i + 1}-${Date.now()}.png`, { type: "image/png" }));
-      if (r.receipt) files.push(r.receipt.file);
+      files.push(new File([blob], `order-${i + 1}-image.png`, { type: "image/png" }));
+      if (r.receipt) {
+        const ext = r.receipt.file.name.split(".").pop() || "jpg";
+        files.push(
+          new File([r.receipt.file], `order-${i + 1}-receipt.${ext}`, {
+            type: r.receipt.file.type || "image/jpeg",
+          })
+        );
+      }
     }
     return files;
   };
@@ -220,10 +227,18 @@ export const OrderImageGenerator = ({
     try {
       const response = await fetch(r.imageUrl);
       const blob = await response.blob();
+      // Always in perfect sequence: generated image first, receipt second
       const files: File[] = [
-        new File([blob], `order-${index + 1}-${Date.now()}.png`, { type: "image/png" }),
+        new File([blob], `order-${index + 1}-image.png`, { type: "image/png" }),
       ];
-      if (r.receipt) files.push(r.receipt.file);
+      if (r.receipt) {
+        const ext = r.receipt.file.name.split(".").pop() || "jpg";
+        files.push(
+          new File([r.receipt.file], `order-${index + 1}-receipt.${ext}`, {
+            type: r.receipt.file.type || "image/jpeg",
+          })
+        );
+      }
 
       const names = r.products.map((p) => p.name).join(", ");
 

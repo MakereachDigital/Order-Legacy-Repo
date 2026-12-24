@@ -23,7 +23,7 @@ export const SelectionBar = ({
       {/* Gradient backdrop */}
       <div className="absolute inset-0 bg-gradient-to-t from-background via-background/98 to-background/90 backdrop-blur-xl" />
       
-      <div className="relative container mx-auto px-3 sm:px-4 py-3 sm:py-4">
+      <div className="relative container mx-auto px-3 pt-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] sm:px-4 sm:pt-4 sm:pb-[calc(1rem+env(safe-area-inset-bottom))]">
         {/* Selection counter badge */}
         <div className="flex items-center justify-between mb-3">
           <div className="flex items-center gap-2">

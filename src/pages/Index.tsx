@@ -418,9 +418,9 @@ const Index = () => {
 
 
   return (
-    <div className="min-h-screen bg-background">
+    <div className="min-h-[100dvh] bg-background">
       {/* Modern Sticky Header - Expanded */}
-      <header className="sticky top-0 z-50 glass-strong border-b border-border/50 shadow-soft">
+      <header className="safe-area-top sticky top-0 z-50 glass-strong border-b border-border/50 shadow-soft">
         <div className="container mx-auto px-3 sm:px-4 py-3 sm:py-4">
           {/* Mobile Layout - Multi-row expanded */}
           <div className="flex md:hidden flex-col gap-3">
@@ -485,8 +485,8 @@ const Index = () => {
                       Receipt
                     </Button>
                   </DialogTrigger>
-                  <DialogContent className="max-w-2xl max-h-[85vh] overflow-y-auto">
-                    <DialogHeader>
+                  <DialogContent className="flex h-[min(85dvh,44rem)] max-h-[calc(100dvh-2rem-env(safe-area-inset-top)-env(safe-area-inset-bottom))] w-[calc(100vw-2rem)] max-w-2xl flex-col gap-0 overflow-hidden p-0">
+                    <DialogHeader className="shrink-0 px-6 pb-3 pr-14 pt-6 text-left">
                       <DialogTitle className="text-lg font-semibold">Smart Receipt Upload</DialogTitle>
                     </DialogHeader>
                     <ReceiptUploader
@@ -564,8 +564,8 @@ const Index = () => {
                             <FileText className="h-4 w-4" />
                           </Button>
                         </DialogTrigger>
-                        <DialogContent className="max-w-2xl max-h-[85vh] overflow-y-auto">
-                          <DialogHeader>
+                        <DialogContent className="flex h-[min(85dvh,44rem)] max-h-[calc(100dvh-2rem-env(safe-area-inset-top)-env(safe-area-inset-bottom))] w-[calc(100vw-2rem)] max-w-2xl flex-col gap-0 overflow-hidden p-0">
+                          <DialogHeader className="shrink-0 px-6 pb-3 pr-14 pt-6 text-left">
                             <DialogTitle className="text-lg font-semibold">Smart Receipt Upload</DialogTitle>
                           </DialogHeader>
                           <ReceiptUploader

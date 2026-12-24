@@ -153,7 +153,7 @@ export const ReceiptUploader = ({
   };
 
   return (
-    <div className="space-y-4">
+    <div className="flex min-h-0 flex-1 flex-col gap-4">
       <div className="flex items-center justify-between">
         <Label className="text-sm font-semibold text-foreground">
           Receipt Images {receipts.length > 0 && `(${receipts.length})`}
@@ -204,7 +204,11 @@ export const ReceiptUploader = ({
         </label>
       ) : (
         <>
-          <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 max-h-[420px] overflow-y-auto pr-1">
+          <div
+            role="region"
+            aria-label="Uploaded receipt images"
+            className="grid min-h-0 flex-1 grid-cols-2 gap-3 overflow-y-auto overscroll-contain pr-1 sm:grid-cols-3"
+          >
             {receipts.map((item) => (
               <div
                 key={item.id}
@@ -242,7 +246,7 @@ export const ReceiptUploader = ({
                 <button
                   type="button"
                   onClick={() => handleRemove(item.id)}
-                  className="absolute top-1.5 right-1.5 h-6 w-6 rounded-full bg-background/80 hover:bg-destructive hover:text-destructive-foreground transition-colors flex items-center justify-center opacity-0 group-hover:opacity-100"
+                  className="absolute right-2 top-2 z-10 flex h-10 w-10 items-center justify-center rounded-full bg-background/90 text-foreground shadow-md transition-colors hover:bg-destructive hover:text-destructive-foreground sm:h-8 sm:w-8"
                   aria-label="Remove receipt"
                 >
                   <X className="h-3.5 w-3.5" />

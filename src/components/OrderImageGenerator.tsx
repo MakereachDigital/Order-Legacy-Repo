@@ -342,14 +342,14 @@ export const OrderImageGenerator = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 bg-background/95 backdrop-blur-sm overflow-y-auto">
-      <div className="container mx-auto min-h-full flex flex-col p-4">
+    <div className="fixed inset-0 z-50 min-h-[100dvh] overflow-y-auto bg-background/95 backdrop-blur-sm">
+      <div className="container mx-auto flex min-h-[100dvh] flex-col p-4 pt-[calc(1rem+env(safe-area-inset-top))] pb-[calc(1rem+env(safe-area-inset-bottom))]">
         {/* Header */}
         <div className="flex items-center justify-between mb-4">
           <h2 className="text-2xl font-bold text-foreground">
             {rendered.length > 1 ? `${rendered.length} Order Images` : "Order Image"}
           </h2>
-          <Button onClick={onClose} variant="ghost" size="icon">
+          <Button onClick={onClose} variant="ghost" size="icon" aria-label="Close order preview" className="h-11 w-11 shrink-0">
             <X className="h-6 w-6" />
           </Button>
         </div>

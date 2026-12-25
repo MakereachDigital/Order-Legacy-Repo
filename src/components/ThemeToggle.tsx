@@ -12,7 +12,7 @@ export const ThemeToggle = () => {
       size="icon"
       onClick={() => setTheme(theme === "dark" ? "light" : "dark")}
       className={cn(
-        "h-9 w-9 rounded-xl bg-muted/50 border border-border/50",
+        "h-11 w-11 rounded-xl bg-muted/50 border border-border/50 sm:h-9 sm:w-9",
         "hover:bg-muted hover:border-border",
         "transition-all duration-200"
       )}

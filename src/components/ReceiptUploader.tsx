@@ -153,8 +153,8 @@ export const ReceiptUploader = ({
   };
 
   return (
-    <div className="flex min-h-0 flex-1 flex-col gap-4">
-      <div className="flex items-center justify-between">
+    <div className="flex min-h-0 flex-1 flex-col gap-3 overflow-hidden">
+      <div className="flex shrink-0 items-center justify-between px-4">
         <Label className="text-sm font-semibold text-foreground">
           Receipt Images {receipts.length > 0 && `(${receipts.length})`}
         </Label>
@@ -207,7 +207,8 @@ export const ReceiptUploader = ({
           <div
             role="region"
             aria-label="Uploaded receipt images"
-            className="grid min-h-0 flex-1 grid-cols-2 gap-3 overflow-y-auto overscroll-contain pr-1 sm:grid-cols-3"
+            className="grid min-h-0 w-full flex-1 auto-rows-max content-start grid-cols-2 gap-3 overflow-y-auto overscroll-y-contain pr-1 touch-pan-y sm:grid-cols-3"
+            style={{ WebkitOverflowScrolling: "touch" }}
           >
             {receipts.map((item) => (
               <div

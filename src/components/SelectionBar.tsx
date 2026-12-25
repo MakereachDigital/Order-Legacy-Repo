@@ -54,11 +54,13 @@ export const SelectionBar = ({
           
           <div className="flex gap-2 sm:gap-3 overflow-x-auto py-1 px-1 scrollbar-none scroll-smooth snap-x snap-mandatory">
             {selectedProducts.map((product, index) => (
-              <div
+              <button
+                type="button"
                 key={`${product.id}-${index}`}
                 onClick={() => onRemoveSelection(index)}
+                aria-label={`Remove ${product.name} from selection`}
                 className={cn(
-                  "group relative flex-shrink-0 snap-start cursor-pointer",
+                  "group relative flex-shrink-0 snap-start cursor-pointer border-0 bg-transparent p-0 text-left",
                   "transition-all duration-200 ease-out",
                   "hover:scale-95 active:scale-90"
                 )}
@@ -77,8 +79,10 @@ export const SelectionBar = ({
                   />
                   
                   {/* Hover overlay */}
-                  <div className="absolute inset-0 bg-destructive/0 group-hover:bg-destructive/20 transition-colors duration-200 flex items-center justify-center">
-                    <X className="h-5 w-5 text-destructive opacity-0 group-hover:opacity-100 transition-opacity duration-200 drop-shadow-lg" />
+                  <div className="absolute inset-0 flex items-center justify-center bg-destructive/20 opacity-100 transition-colors duration-200 sm:bg-destructive/0 sm:opacity-0 sm:group-hover:bg-destructive/20 sm:group-hover:opacity-100">
+                    <span className="flex h-7 w-7 items-center justify-center rounded-full bg-destructive text-destructive-foreground shadow-lg">
+                      <X className="h-4 w-4" />
+                    </span>
                   </div>
                   
                   {/* Index badge - top right */}
@@ -101,7 +105,7 @@ export const SelectionBar = ({
                     </div>
                   )}
                 </div>
-              </div>
+              </button>
             ))}
           </div>
         </div>

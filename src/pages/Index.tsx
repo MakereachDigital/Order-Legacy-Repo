@@ -12,7 +12,7 @@ import { EditModeToggle } from "@/components/EditModeToggle";
 import { EditModePanel } from "@/components/EditModePanel";
 import { SelectionBar } from "@/components/SelectionBar";
 import { Button } from "@/components/ui/button";
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Package, FileText, LogIn, LogOut } from "lucide-react";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import { toast } from "sonner";
@@ -447,7 +447,7 @@ const Index = () => {
                   onClick={handleLogout}
                   variant="ghost"
                   size="icon"
-                  className="h-9 w-9 rounded-xl shrink-0"
+                  className="h-11 w-11 rounded-xl shrink-0 sm:h-9 sm:w-9"
                 >
                   <LogOut className="h-4 w-4" />
                 </Button>
@@ -456,7 +456,7 @@ const Index = () => {
                   onClick={() => navigate("/auth")}
                   variant="ghost"
                   size="icon"
-                  className="h-9 w-9 rounded-xl shrink-0"
+                  className="h-11 w-11 rounded-xl shrink-0 sm:h-9 sm:w-9"
                 >
                   <LogIn className="h-4 w-4" />
                 </Button>
@@ -478,24 +478,15 @@ const Index = () => {
             {/* Row 3: Action Buttons */}
             <div className="flex items-center gap-2 flex-wrap">
               {!isEditMode && (
-                <Dialog open={showReceiptDialog} onOpenChange={setShowReceiptDialog}>
-                  <DialogTrigger asChild>
-                    <Button size="sm" className="h-9 rounded-xl gap-2 text-xs bg-primary text-primary-foreground hover:bg-primary/90">
-                      <FileText className="h-4 w-4" />
-                      Receipt
-                    </Button>
-                  </DialogTrigger>
-                  <DialogContent className="flex h-[min(85dvh,44rem)] max-h-[calc(100dvh-2rem-env(safe-area-inset-top)-env(safe-area-inset-bottom))] w-[calc(100vw-2rem)] max-w-2xl flex-col gap-0 overflow-hidden p-0">
-                    <DialogHeader className="shrink-0 px-6 pb-3 pr-14 pt-6 text-left">
-                      <DialogTitle className="text-lg font-semibold">Smart Receipt Upload</DialogTitle>
-                    </DialogHeader>
-                    <ReceiptUploader
-                      onProductsExtracted={handleProductsExtracted}
-                      receipts={receipts}
-                      setReceipts={setReceipts}
-                    />
-                  </DialogContent>
-                </Dialog>
+                <Button
+                  onClick={() => setShowReceiptDialog(true)}
+                  size="sm"
+                  aria-label="Upload receipt"
+                  className="h-11 rounded-xl gap-2 px-4 text-xs bg-primary text-primary-foreground hover:bg-primary/90 sm:h-9"
+                >
+                  <FileText className="h-4 w-4" />
+                  Receipt
+                </Button>
               )}
               
               {!isEditMode && isAdmin && (
@@ -558,23 +549,15 @@ const Index = () => {
                 <TooltipProvider>
                   <Tooltip>
                     <TooltipTrigger asChild>
-                      <Dialog open={showReceiptDialog} onOpenChange={setShowReceiptDialog}>
-                        <DialogTrigger asChild>
-                          <Button variant="outline" size="icon" className="h-9 w-9 rounded-xl">
-                            <FileText className="h-4 w-4" />
-                          </Button>
-                        </DialogTrigger>
-                        <DialogContent className="flex h-[min(85dvh,44rem)] max-h-[calc(100dvh-2rem-env(safe-area-inset-top)-env(safe-area-inset-bottom))] w-[calc(100vw-2rem)] max-w-2xl flex-col gap-0 overflow-hidden p-0">
-                          <DialogHeader className="shrink-0 px-6 pb-3 pr-14 pt-6 text-left">
-                            <DialogTitle className="text-lg font-semibold">Smart Receipt Upload</DialogTitle>
-                          </DialogHeader>
-                          <ReceiptUploader
-                            onProductsExtracted={handleProductsExtracted}
-                            receipts={receipts}
-                            setReceipts={setReceipts}
-                          />
-                        </DialogContent>
-                      </Dialog>
+                      <Button
+                        onClick={() => setShowReceiptDialog(true)}
+                        variant="outline"
+                        size="icon"
+                        aria-label="Upload receipt"
+                        className="h-11 w-11 rounded-xl md:h-9 md:w-9"
+                      >
+                        <FileText className="h-4 w-4" />
+                      </Button>
                     </TooltipTrigger>
                     <TooltipContent>
                       <p>Upload Receipt</p>
@@ -649,6 +632,19 @@ const Index = () => {
           </div>
         </div>
       </header>
+
+      <Dialog open={showReceiptDialog} onOpenChange={setShowReceiptDialog}>
+        <DialogContent className="receipt-dialog-content flex h-[min(85dvh,44rem)] max-h-[calc(100dvh-2rem-env(safe-area-inset-top)-env(safe-area-inset-bottom))] w-[calc(100vw-2rem)] max-w-2xl flex-col gap-0 overflow-hidden p-0">
+          <DialogHeader className="shrink-0 px-6 pb-3 pr-14 pt-6 text-left">
+            <DialogTitle className="text-lg font-semibold">Smart Receipt Upload</DialogTitle>
+          </DialogHeader>
+          <ReceiptUploader
+            onProductsExtracted={handleProductsExtracted}
+            receipts={receipts}
+            setReceipts={setReceipts}
+          />
+        </DialogContent>
+      </Dialog>
 
       {/* Product Grid */}
       <main className="pb-28 animate-fade-in">
